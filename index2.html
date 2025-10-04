@@ -1,0 +1,271 @@
+<html>
+<head>
+    <title>Color Dice Blackjack</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #0a5f0a;
+        }
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+        }
+        .color-display {
+            width: 200px;
+            height: 200px;
+            margin: 20px auto;
+            border-radius: 10px;
+            border: 3px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        button {
+            font-size: 18px;
+            padding: 15px 30px;
+            margin: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .stand-button {
+            background-color: #f44336;
+        }
+        .stand-button:hover {
+            background-color: #da190b;
+        }
+        .scores {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 24px;
+        }
+        .score-box {
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+        .winner {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .color-legend {
+            margin-top: 20px;
+            text-align: left;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .color-legend h3 {
+            margin-top: 0;
+        }
+        .legend-item {
+            display: inline-block;
+            margin: 5px 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+        }
+        #rollResult {
+            font-size: 18px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1> Color Dice Blackjack </h1>
+        <p>Roll dice to get as close to 21 as possible without going over!</p>
+        <div class="scores">
+            <div class="score-box">
+                <div>Your Score</div>
+                <div id="playerScore">0</div>
+            </div>
+            <div class="score-box">
+                <div>Dealer Score</div>
+                <div id="dealerScore">0</div>
+            </div>
+        </div>
+        <div class="color-display" id="colorDisplay">
+            Click Deal!
+        </div>
+        <div id="rollResult"></div>
+        <div id="winner" class="winner"></div>
+        <button id="dealButton" onclick="dealGame()">Deal</button>
+        <button id="hitButton" onclick="hit()" style="display:none;">Hit</button>
+        <button id="standButton" onclick="stand()" class="stand-button" style="display:none;">Stand</button>
+        <div class="color-legend">
+            <h3>Dice Values:</h3>
+            <span class="legend-item" style="background-color: red;">Red = 1</span>
+            <span class="legend-item" style="background-color: orange;">Orange = 2</span>
+            <span class="legend-item" style="background-color: gold; color: black;">Yellow = 3</span>
+            <span class="legend-item" style="background-color: lightgreen; color: black;">Light Green = 4</span>
+            <span class="legend-item" style="background-color: darkgreen;">Dark Green = 5</span>
+            <span class="legend-item" style="background-color: lightblue; color: black;">Light Blue = 6</span>
+            <span class="legend-item" style="background-color: darkblue;">Dark Blue = 7</span>
+            <span class="legend-item" style="background-color: violet;">Violet = 8</span>
+            <span class="legend-item" style="background-color: indigo;">Indigo = 9</span>
+            <span class="legend-item" style="background-color: brown;">Brown = 10</span>
+        </div>
+    </div>
+    <script>
+        let colours = [
+            {name: "Red", value: 1, color: "red"},
+            {name: "Orange", value: 2, color: "orange"},
+            {name: "Yellow", value: 3, color: "gold"},
+            {name: "Light Green", value: 4, color: "lightgreen"},
+            {name: "Dark Green", value: 5, color: "darkgreen"},
+            {name: "Light Blue", value: 6, color: "lightblue"},
+            {name: "Dark Blue", value: 7, color: "darkblue"},
+            {name: "Violet", value: 8, color: "violet"},
+            {name: "Indigo", value: 9, color: "indigo"},
+            {name: "Brown", value: 10, color: "brown"}
+        ];
+        let playerScore = 0;
+        let dealerScore = 0;
+        let gameOver = false;
+        function rollDice() {
+            return colours[Math.floor(Math.random() * colours.length)];
+        }
+        function showDice(dice) {
+            const display = document.getElementById('colorDisplay');
+            display.style.backgroundColor = dice.color;
+            display.textContent = dice.value;
+            display.style.color = (dice.value >= 4 && dice.value <= 6) ? 'black' : 'white';
+        }
+        function updateScores() {
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('dealerScore').textContent = dealerScore;
+        }
+        function dealGame() {
+            playerScore = 0;
+            dealerScore = 0;
+            gameOver = false;
+            document.getElementById('rollResult').innerHTML = '';
+            document.getElementById('winner').innerHTML = '';
+            document.getElementById('winner').style.color = '';
+            const playerRoll1 = rollDice();
+            playerScore = playerRoll1.value;
+            showDice(playerRoll1);
+            setTimeout(() => {
+                const playerRoll2 = rollDice();
+                playerScore += playerRoll2.value;
+                showDice(playerRoll2);
+                updateScores();
+                setTimeout(() => {
+                    const dealerRoll = rollDice();
+                    dealerScore = dealerRoll.value;
+                    updateScores();
+                    document.getElementById('rollResult').innerHTML = 
+                        `<p>You rolled ${playerRoll1.name} (${playerRoll1.value}) and ${playerRoll2.name} (${playerRoll2.value})</p>
+                         <p>Dealer rolled ${dealerRoll.name} (${dealerRoll.value})</p>`;
+                    document.getElementById('dealButton').style.display = 'none';
+                    document.getElementById('hitButton').style.display = 'inline-block';
+                    document.getElementById('standButton').style.display = 'inline-block';          
+                    if (playerScore === 21) {
+                        stand();
+                    } else if (playerScore > 21) {
+                        endGame('bust');
+                    }
+                }, 800);
+            }, 800);
+        } 
+        function hit() {
+            if (gameOver) return;
+            const roll = rollDice();
+            playerScore += roll.value;
+            showDice(roll);
+            updateScores();
+            const rollResult = document.getElementById('rollResult');
+            rollResult.innerHTML += `<p>You rolled ${roll.name} (${roll.value})</p>`;
+            if (playerScore > 21) {
+                endGame('bust');
+            } else if (playerScore === 21) {
+                stand();
+            }
+        }
+        function stand() {
+            if (gameOver) return;
+            document.getElementById('hitButton').style.display = 'none';
+            document.getElementById('standButton').style.display = 'none';
+            const rollResult = document.getElementById('rollResult');
+            let dealerRolls = [];
+            function dealerTurn() {
+                if (dealerScore < 17) {
+                    setTimeout(() => {
+                        const roll = rollDice();
+                        dealerScore += roll.value;
+                        showDice(roll);
+                        updateScores();
+                        dealerRolls.push(`${roll.name} (${roll.value})`);
+                        dealerTurn();
+                    }, 1000);
+                } else {
+                    if (dealerRolls.length > 0) {
+                        rollResult.innerHTML += `<p>Dealer rolled: ${dealerRolls.join(', ')}</p>`;
+                    }
+                    setTimeout(() => {
+                        determineWinner();
+                    }, 500);
+                }
+            }
+            dealerTurn();
+        }
+        function determineWinner() {
+            const winner = document.getElementById('winner');
+            if (dealerScore > 21) {
+                winner.textContent = '🎉 You Win! Dealer Busted! 🎉';
+                winner.style.color = '#4CAF50';
+            } else if (playerScore > dealerScore) {
+                winner.textContent = '🎉 You Win! 🎉';
+                winner.style.color = '#4CAF50';
+            } else if (dealerScore > playerScore) {
+                winner.textContent = '😔 Dealer Wins! 😔';
+                winner.style.color = '#f44336';
+            } else {
+                winner.textContent = '🤝 Push! It\'s a Tie! 🤝';
+                winner.style.color = '#FF9800';
+            }
+            endGame();
+        }
+        function endGame(reason) {
+            gameOver = true;
+            document.getElementById('hitButton').style.display = 'none';
+            document.getElementById('standButton').style.display = 'none';
+            document.getElementById('dealButton').style.display = 'inline-block';
+            document.getElementById('dealButton').textContent = 'Play Again';
+            if (reason === 'bust') {
+                const winner = document.getElementById('winner');
+                winner.textContent = ' BUST! You went over 21! ';
+                winner.style.color = '#f44336';
+            }
+        }
+    </script>
+</body>
+</html>

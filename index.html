@@ -1,0 +1,43 @@
+<html>
+    <head>
+        <title>Random Colours</title>
+    </head>
+    <body>
+        <center>
+        Type a number between 1 and 10.
+        <input type="number" id="numberInput">
+        <button onclick="showColor()">Show Color</button>
+        <div id="colorDisplay"></div>
+        <div id="errorMessage" class="error"></div>
+        <script>
+            let colours=["Red","Orange","Yellow","Lightgreen","Darkgreen","Lightblue","Darkblue","Violet","Indigo","Brown "];
+            function showColor() {
+                const input = document.getElementById('numberInput').value;
+                const display = document.getElementById('colorDisplay');
+                const errorMsg = document.getElementById('errorMessage');
+                errorMsg.textContent = '';
+                display.textContent = '';
+                display.style.backgroundColor = '';
+                const num = parseInt(input);
+                if (!input || isNaN(num)) {
+                    errorMsg.textContent = 'Please enter a valid number!';
+                    return;
+                }
+                if (num < 1 || num > 10) {
+                    errorMsg.textContent = 'Number must be between 1 and 10!';
+                    return;
+                }
+                const selectedColor = colours[num - 1];
+                display.textContent = selectedColor;
+                display.style.backgroundColor = selectedColor.toLowerCase().replace(' ', '');
+                display.style.color = (num >= 5 && num <= 7) ? 'black' : 'white';
+            }
+            document.getElementById('numberInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    showColor();
+                }
+            });
+        </script>
+        </center>
+    </body>
+</html>
